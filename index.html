@@ -3,14 +3,16 @@ Copyright (c) 2026 Christoph Medicus
 Fork and explore: https://github.com/betakontext/model-viewer
 Licensed under the MIT License
 -->
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>3D Viewer</title>
+
   <link rel="stylesheet" href="styles.css" />
+
+  <!-- Import map for ESM modules used by app.js -->
   <script type="importmap">
   {
     "imports": {
@@ -22,40 +24,49 @@ Licensed under the MIT License
   </script>
 </head>
 <body>
-  <button id="bg-toggle">Black Background</button>
-  <button id="fullscreen-btn">Fullscreen</button>
-  <button id="supersplat-vr-btn" class="hidden">Enter VR (SuperSplat)</button>
+  <!-- Top controls -->
+  <button id="bg-toggle" aria-label="Toggle background black/white">Black Background</button>
+  <button id="fullscreen-btn" aria-label="Toggle fullscreen">Fullscreen</button>
+  <!-- Remove or keep this if you plan to wire a separate SuperSplat VR flow -->
+  <!-- <button id="supersplat-vr-btn" class="hidden" aria-label="Enter VR for SuperSplat">Enter VR (SuperSplat)</button> -->
 
-  <!-- Linkleiste mit Overlay-Typografie (weiß + Textschatten) -->
-  <div class="link-container overlay-typography">
+  <!-- Link bar with overlay typography -->
+  <div class="link-container overlay-typography" role="navigation" aria-label="Model Links">
     <a href="#" data-src="https://lumalabs.ai/capture/afeec738-2a49-42bd-bd0b-fde2fd215d20">Dino head (GS)</a> |
     <a href="#" data-src="https://lumalabs.ai/capture/8bb65c41-db69-4096-ad66-413283039e3b">Tree trunk (GS)</a> |
     <a href="#" data-src="https://lumalabs.ai/capture/bbd433e8-9cad-4546-8be1-3f13d99f9584">Raised stand (GS)</a> |
-    <a href="#" data-src="https://superspl.at/s?id=72100825&settings=https://dev.betakontext.de/model-viewer/settings.json">Euro coin (GS)</a> |
+    <a href="#" data-src="https://superspl.at/s?id=72100825">Euro coin (GS)</a> |
     <a href="#" data-src="models/Affe_lowpoly_tris.obj">Lowpoly monkey (OBJ)</a> |
     <!-- <a href="#" data-src="models/Schildkroete.fbx">Turtle sculpture (FBX)</a> | -->
     <a href="#" data-src="models/Bienenkasten.glb">Beehive (GLTF)</a>
   </div>
 
-  <!-- Viewer slot: hält entweder Three-Canvas oder den SuperSplat-iframe -->
+  <!-- Viewer slot: holds either the Three.js canvas or the SuperSplat iframe -->
   <div id="viewer-slot" class="viewer-slot">
-    <!-- app.js verschiebt renderer.domElement hier hinein -->
+    <!-- app.js attaches renderer.domElement here -->
     <iframe
       id="supersplat-inline"
       class="supersplat-inline hidden"
       title="SuperSplat Viewer"
       src=""
-      allow="xr; vr; xr-spatial-tracking; fullscreen; autoplay"
+      allow="xr-spatial-tracking; fullscreen; autoplay"
       loading="eager"
       referrerpolicy="no-referrer-when-downgrade">
     </iframe>
   </div>
 
-  <!-- Overlay als separate Datei (unchanged) -->
-  <iframe id="overlay-frame" src="overlay.html" title="Overlay" loading="eager"></iframe>
+  <!-- Overlay loaded from a separate file (kept minimal) -->
+  <iframe
+    id="overlay-frame"
+    src="overlay.html"
+    title="Overlay"
+    loading="eager"
+    allow=""
+    sandbox="allow-scripts">
+  </iframe>
 
-  <div id="loading">Loading...</div>
+  <div id="loading" role="status" aria-live="polite">Loading...</div>
 
-  <script type="module" src="app.js"></script>
+  <script type="module" src="app.js" fetchpriority="high"></script>
 </body>
 </html>

@@ -28,23 +28,23 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setClearColor(0xffffff, 1);
 renderer.outputColorSpace = SRGBColorSpace;
 
-// document.body.appendChild(renderer.domElement);
+// Attach canvas to slot
 const slot = document.getElementById('viewer-slot');
 if (slot) slot.appendChild(renderer.domElement);
 
 renderer.xr.enabled = true;
 renderer.xr.setReferenceSpaceType('local');
 
+// Add Three.js VR button if immersive-vr is supported
 if ('xr' in navigator) {
   navigator.xr.isSessionSupported('immersive-vr').then((supported) => {
     if (supported) {
       const vrButton = VRButton.createButton(renderer);
       vrButton.id = 'VRButton';
       document.body.appendChild(vrButton);
-      // Initialize label once
       updateVRButtonLabel();
     }
-  }).catch(err => console.error("XR support check failed:", err));
+  }).catch(err => console.error('XR support check failed:', err));
 }
 
 window.appRenderer = renderer;
@@ -104,18 +104,18 @@ const STICK_DIST_SENS = 0.025;
 let entryYaw = 0;
 
 // ---------- Right-stick step rotation + camera height state ----------
-let lastRightStep = 0;          // -1, 0, +1 depending on current tilt region
-const STEP_DEADZONE = 0.3;      // ignore small tilts
-const STEP_HYST = 0.2;          // hysteresis to prevent rapid flapping
-const STEP_ANGLE = Math.PI / 6; // 30 degrees per step
+let lastRightStep = 0;
+const STEP_DEADZONE = 0.3;
+const STEP_HYST = 0.2;
+const STEP_ANGLE = Math.PI / 6;
 
 // Camera vertical offset controlled by right stick Y in VR
-let camHeightOffset = 0;          // meters (smoothed)
-let camHeightTarget = 0;          // meters (raw target)
-const CAM_HEIGHT_MIN = -1.0;      // clamp range downwards
-const CAM_HEIGHT_MAX =  1.0;      // clamp range upwards
-const CAM_HEIGHT_SENS = 0.015;    // sensitivity per frame for right stick Y
-const CAM_HEIGHT_SMOOTH = 0.2;    // smoothing factor for vertical offset
+let camHeightOffset = 0;
+let camHeightTarget = 0;
+const CAM_HEIGHT_MIN = -1.0;
+const CAM_HEIGHT_MAX = 1.0;
+const CAM_HEIGHT_SENS = 0.015;
+const CAM_HEIGHT_SMOOTH = 0.2;
 
 // ---------- UI / current model state ----------
 let currentObject = null;
@@ -124,22 +124,33 @@ let isCurrentSplatType = 'mesh'; // 'mesh' | 'luma' | 'super'
 let currentBgMode = 'white';     // 'white' | 'black' | 'original' (for Luma/Super)
 const bgBtn = document.getElementById('bg-toggle');
 
-// Supersplat inline iframe
+// SuperSplat inline iframe
 const supersplatFrame = document.getElementById('supersplat-inline');
 const SUPER_SPLAT_RX = /superspl\.at\/s\?id=\w+/i;
 
-// ---------- Background label updater (centralized) ----------
-function updateBgButtonLabel() {
+// ---------- Background button state helpers ----------
+function setBgButtonForSuper() {
   const el = document.getElementById('bg-toggle');
   if (!el) return;
+  el.classList.add('hidden'); // hide in SuperSplat mode
+}
 
-  if (isCurrentSplatType === 'luma') {
-    el.textContent = (currentBgMode === 'white') ? 'Background' : 'Remove background';
-  } else if (isCurrentSplatType === 'super') {
-    el.textContent = (currentBgMode === 'white') ? 'Background' : 'Remove background';
-  } else {
-    el.textContent = (currentBgMode === 'white') ? 'Black Background' : 'White Background';
-  }
+function setBgButtonForLuma() {
+  const el = document.getElementById('bg-toggle');
+  if (!el) return;
+  el.classList.remove('hidden');
+  el.disabled = false;
+  el.title = '';
+  el.textContent = (currentBgMode === 'white') ? 'Background' : 'Remove background';
+}
+
+function setBgButtonForMesh() {
+  const el = document.getElementById('bg-toggle');
+  if (!el) return;
+  el.classList.remove('hidden');
+  el.disabled = false;
+  el.title = '';
+  el.textContent = (currentBgMode === 'white') ? 'Black Background' : 'White Background';
 }
 
 // ---------- XR gamepad helpers ----------
@@ -187,26 +198,6 @@ function getControllerAxesByIndex(index) {
   return null;
 }
 
-// Optional: runtime logger (enable temporarily for debugging)
-// let _xrDebugTimer = 0;
-// function debugXRGamepads(time) {
-//   const session = renderer.xr.getSession?.();
-//   if (!session) return;
-//   if (time < _xrDebugTimer) return;
-//   _xrDebugTimer = time + 1000; // log once per second
-//   const summary = [];
-//   for (const src of session.inputSources) {
-//     const gp = src.gamepad;
-//     if (!gp) continue;
-//     summary.push({
-//       hand: src.handedness,
-//       axes: Array.from(gp.axes).map(v => +v.toFixed(2)),
-//       buttons: gp.buttons?.map(b => (b?.pressed ? 1 : 0)) || []
-//     });
-//   }
-//   if (summary.length) console.debug('[XR gp]', summary);
-// }
-
 // ---------- Utilities ----------
 function setBackgroundWhite() {
   renderer.setClearColor(0xffffff, 1);
@@ -237,6 +228,19 @@ function setForegroundOnlyForLuma() {
   }
   setBackgroundWhite();
   updateBgButtonLabel();
+}
+
+function rebuildUrl(baseUrl, params) {
+  try {
+    const u = new URL(baseUrl);
+    Object.entries(params || {}).forEach(([k, v]) => {
+      if (v == null) u.searchParams.delete(k);
+      else u.searchParams.set(k, v);
+    });
+    return u.toString();
+  } catch {
+    return baseUrl;
+  }
 }
 
 function isLumaCapture(url) {
@@ -371,23 +375,6 @@ function updateControllerRotation() {
   pitchTarget = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, pitchTarget));
   ctrlState.lastPos.copy(currPos);
 }
-function getThumbstickY() {
-  // Kept for compatibility; not used in VR main loop anymore
-  const session = renderer.xr.getSession?.();
-  if (!session) return 0;
-  let y = 0;
-  for (const src of session.inputSources) {
-    const gp = src.gamepad;
-    if (!gp || !gp.axes || gp.axes.length < 2) continue;
-    const candidates = [];
-    if (gp.axes.length >= 2) candidates.push(gp.axes[1]);
-    if (gp.axes.length >= 4) candidates.push(gp.axes[3]);
-    const localY = candidates.reduce((best, v) => Math.abs(v) > Math.abs(best) ? v : best, 0);
-    const DZ = 0.15;
-    if (Math.abs(localY) > Math.abs(y) && Math.abs(localY) > DZ) y = localY;
-  }
-  return y;
-}
 
 // ---------- VR Button show/hide helpers ----------
 function showThreeVRButton() {
@@ -403,16 +390,20 @@ function hideThreeVRButton() {
 function showSupersplatInline(url) {
   renderer.domElement.classList.add('hidden');
   if (supersplatFrame) {
-    supersplatFrame.src = url;
+    // Keep the original URL; add a cache-buster only
+    const startUrl = rebuildUrl(url, { v: Date.now() });
+    supersplatFrame.src = startUrl;
     supersplatFrame.classList.remove('hidden');
   }
+
   try { if (!inXR) renderer.setAnimationLoop(null); } catch (e) {}
   isCurrentSplatType = 'super';
   currentIsSplat = false;
   setBackgroundWhite();
-  setBgButtonLabelForSplat();
+
+  setBgButtonForSuper();   // hide BG button in SuperSplat mode
   hideThreeVRButton();
-  updateBgButtonLabel();
+  updateBgButtonLabel();   // harmless even if hidden
 }
 
 function hideSupersplatInline() {
@@ -423,7 +414,8 @@ function hideSupersplatInline() {
   renderer.domElement.classList.remove('hidden');
   try { if (!inXR && window.appMainLoop) renderer.setAnimationLoop(window.appMainLoop); } catch (e) {}
   showThreeVRButton();
-  updateBgButtonLabel();
+
+  // The actual type (luma/mesh) will reconfigure the BG button during loadAny
 }
 
 // ---------- Loading ----------
@@ -452,7 +444,7 @@ async function loadAny(url) {
       isCurrentSplatType = 'luma';
 
       setForegroundOnlyForLuma();
-      setBgButtonLabelForSplat();
+      setBgButtonForLuma();
 
       if (inXR && currentObject) {
         placeObjectInFrontOfCamera(currentObject, 1.0);
@@ -539,7 +531,7 @@ async function loadAny(url) {
     if (inXR && currentObject) placeObjectInFrontOfCamera(currentObject, 1.0);
     frameByBox(wrapper, 1.25);
 
-    setBgButtonLabelForMesh();
+    setBgButtonForMesh();
 
     if (loadingEl) loadingEl.style.display = 'none';
 
@@ -553,28 +545,16 @@ async function loadAny(url) {
   }
 }
 
-// ---------- BG toggle label helpers (compatibility; central updater is authoritative) ----------
-function setBgButtonLabelForSplat() {
-  const bgBtnEl = document.getElementById('bg-toggle');
-  if (bgBtnEl) bgBtnEl.textContent = 'Background';
-}
-function setBgButtonLabelForMesh() {
-  const bgBtnEl = document.getElementById('bg-toggle');
-  if (bgBtnEl) bgBtnEl.textContent = 'Black Background';
-}
-
-// ---------- BG toggle click ----------
+// ---------- Background button click ----------
 document.getElementById('bg-toggle')?.addEventListener('click', () => {
   if (isCurrentSplatType === 'luma') {
     if (currentBgMode === 'white') setBackgroundOriginalForLuma();
     else setForegroundOnlyForLuma();
+
   } else if (isCurrentSplatType === 'super') {
-    if (currentBgMode === 'white') {
-      setBackgroundBlack();
-      currentBgMode = 'original';
-    } else {
-      setBackgroundWhite();
-    }
+    // Hidden in SuperSplat mode; no-op
+    return;
+
   } else {
     if (currentBgMode === 'white') setBackgroundBlack();
     else setBackgroundWhite();
@@ -582,7 +562,7 @@ document.getElementById('bg-toggle')?.addEventListener('click', () => {
   updateBgButtonLabel();
 });
 
-// ---------- Luma semantics (height masks), unchanged ----------
+// ---------- Luma semantics (height masks) ----------
 const states = [
   { mask: LumaSplatsSemantics.FOREGROUND | LumaSplatsSemantics.BACKGROUND, bg: new Color(0x000000), text: 'Remove background' },
   { mask: LumaSplatsSemantics.FOREGROUND, bg: null, text: 'Background' }
@@ -716,7 +696,6 @@ renderer.xr.addEventListener('sessionend', () => {
   updateVRButtonLabel();
 });
 
-
 // ESC ends VR
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && renderer.xr.isPresenting) {
@@ -728,9 +707,6 @@ document.addEventListener('keydown', (e) => {
 // ---------- Main loop ----------
 function mainLoop(time, frame) {
   if (inXR) {
-    // Optional: enable to inspect handedness/axes
-    // debugXRGamepads(time);
-
     updateControllerRotation();
     vrYaw += (yawTarget - vrYaw) * SMOOTH;
     vrPitch += (pitchTarget - vrPitch) * SMOOTH;
@@ -765,7 +741,6 @@ function mainLoop(time, frame) {
 
       // Right controller: Y-axis adjusts camera height target smoothly
       if (Math.abs(rightAxes.y) > 0.15) {
-        // Push up (negative Y) raises, push down (positive Y) lowers
         camHeightTarget += (-rightAxes.y) * CAM_HEIGHT_SENS;
         camHeightTarget = Math.max(CAM_HEIGHT_MIN, Math.min(CAM_HEIGHT_MAX, camHeightTarget));
       }
@@ -807,4 +782,18 @@ function updateVRButtonLabel() {
 loadAny('models/Affe_lowpoly_tris.obj');
 
 // Ensure initial background button label is consistent
+function updateBgButtonLabel() {
+  if (isCurrentSplatType === 'luma') {
+    setBgButtonForLuma();
+  } else if (isCurrentSplatType === 'super') {
+    setBgButtonForSuper();
+  } else {
+    setBgButtonForMesh();
+  }
+}
 updateBgButtonLabel();
+
+// ---------- Background toggle handler was bound above; keep it last ----------
+document.getElementById('bg-toggle')?.addEventListener('click', () => {
+  // Handler declared earlier; this duplicate binding is safe-guard if scripts reload
+});
