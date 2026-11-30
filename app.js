@@ -508,9 +508,41 @@ async function loadAny(url) {
 
     } else if (normalizedExt === 'ply') {
       const geom = await new Promise((res, rej) => new PLYLoader().load(url, res, undefined, rej));
-      geom.computeVertexNormals?.();
-      const mat = new MeshStandardMaterial({ color: 0xcccccc, metalness: 0.1, roughness: 0.8 });
-      loaded = new Mesh(geom, mat);
+      const isSplatPLY = geom.getAttribute('f_dc_0') != null;
+
+      if (isSplatPLY) {
+        // Gaussian-Splat-PLY → über LumaSplatsThree rendern
+        geom.dispose(); // Mesh-Geometrie nicht mehr nötig
+
+        const splat = new LumaSplatsThree({ source: url });
+        scene.add(splat);
+        currentObject = splat;
+        currentIsSplat = true;
+        isCurrentSplatType = 'luma';
+
+        setForegroundOnlyForLuma();
+        setBgButtonForLuma();
+
+        if (inXR && currentObject) {
+          placeObjectInFrontOfCamera(currentObject, 1.0);
+        } else {
+          camera.position.set(0, 0, 2);
+          camera.updateProjectionMatrix();
+          controls.target.set(0, 0, 0);
+          controls.update();
+        }
+
+        if (loadingEl) loadingEl.style.display = 'none';
+        showThreeVRButton();
+        updateBgButtonLabel();
+        return; // ← wichtig: fruh returnen, sonst läuft's in den Mesh-Wrapper
+      } else {
+        // Reguläre PLY-Mesh
+        geom.computeVertexNormals?.();
+        const mat = new MeshStandardMaterial({ color: 0xcccccc, metalness: 0.1, roughness: 0.8 });
+        loaded = new Mesh(geom, mat);
+      }
+    }
 
     } else {
       throw new Error(`Unsupported format: ${ext}`);
