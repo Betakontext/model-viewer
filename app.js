@@ -439,6 +439,8 @@ async function loadAny(url) {
 
       const splat = new LumaSplatsThree({ source: url });
       scene.add(splat);
+      splat.rotation.y = MathUtils.degToRad(140);  // 140° around Y
+      splat.rotation.x = MathUtils.degToRad(15);   // 15° down
       currentObject = splat;
       currentIsSplat = true;
       isCurrentSplatType = 'luma';
@@ -779,7 +781,8 @@ function updateVRButtonLabel() {
 }
 
 // ---------- Initial model ----------
-loadAny('models/Affe_lowpoly_tris.obj');
+// loadAny('models/Affe_lowpoly_tris.obj');
+loadAny('https://lumalabs.ai/capture/afeec738-2a49-42bd-bd0b-fde2fd215d20');
 
 // Ensure initial background button label is consistent
 function updateBgButtonLabel() {
