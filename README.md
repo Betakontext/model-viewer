@@ -1,12 +1,13 @@
+# Model Viewer
+
+3D browser-based viewer with Gaussian Splatting support and WebXR/VR. Optimised for Meta Quest 3.
+
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
 ![Three.js](https://img.shields.io/badge/Three.js-ffffff?style=for-the-badge&logo=threeds&logoColor=black)
 ![WebXR](https://img.shields.io/badge/WebXR-47848F?style=for-the-badge)
 ![Gaussian Splatting](https://img.shields.io/badge/Gaussian%20Splatting-6F42C1?style=for-the-badge)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
-# Gaussian Splatting + VR model-viewer 
-
-A browser based viewer app to explore Gaussian Splattings from LumaLabs and Supersplat or *.ply, and other 3D models online including WebXR / VR options. I tested with and optimised for Meta Quest 3. Build with Java Script using Three.js and the luma-webGL-library and based the luma-webGL-library framework. -> https://github.com/lumalabs/luma-web-examples
 ________________
 
 ![model-viewer Gaussian Splat screenshot](https://dev.betakontext.de/model-viewer/img/Christoph-Medicus_model-viewer_Hochsitz.jpg?cache=1)
@@ -14,27 +15,56 @@ ________________
 ________________
 
 
-app.js delivers options to showcase and explore Gaussian Splattings f.e. LumaSplats loaded from from local or external servers, *.ply besides to other 3D model types as *.obj, *.gltf and *.fbx. 3D files can be replaced inside the /models folder or put into any other folder, as long as you update the file paths inside of app.js and ad another Button/link in index.html.
+## Features
 
-index.hmtl delivers a little UI to switch between different models and is the base to showcase app.js in the browser.
+- Gaussian Splats (Luma Labs / Supersplat)
+- Standard 3D formats: `.ply`, `.obj`, `.gltf`, `.fbx`
+- WebXR / VR (tested on Meta Quest 3)
+- Supersplat scene embedding via iframe
+- Simple model-switching UI / Backround b/w switch /removal
 
-Models from https://superspl.at/ can be integrated as sublayer iframe. (In this example -> Euro coin example by ddthree: https://superspl.at/scene/72100825)
+## Quick Start
 
-overlay.html adds another layer, atm only containing some title/reference text.
+bash
 
-________________
-
-Online version: https://dev.betakontext.de/model-viewer
-
-To explore models locally download the whole repository and start a local http-server inside the root directory of the project, f.e. on Linux:
-
+	# Clone and serve locally
+	git clone <repo-url>
+	cd model-viewer
 	python3 -m http.server 8000
 
-Then open http://localhost:8000/ in your browser.
-ctrl+c in the terminal closes the server.
+
+
+Open:
+
+	http://localhost:8000/
+
+Online demo:
+
+	https://dev.betakontext.de/model-viewer
+
+## Project structure
+
+├── app.js          # Core viewer logic
+├── index.html      # UI + model switching
+├── overlay.html    # Title / reference overlay
+└── models/         # Place 3D files here
+
+## Adding a model
+
+Drop your file into /models/
+Update the path in app.js
+Add a button/link in index.html
+
+## Built With
+
+Three.js
+Based on the luma-web-examples framework
+
+### License
+
+MIT.
 ________________
 
-If you want to develop it further feel free to fork, explore and have fun.
+If you want to develop it further feel free to fork and pull request. But first explore and have fun.
 
-The project got realized with AI assistance and published under MIT licence.
 CONTACT: Christoph Medicus | dev@betakontext.de
