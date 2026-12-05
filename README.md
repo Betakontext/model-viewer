@@ -1,3 +1,9 @@
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![Three.js](https://img.shields.io/badge/Three.js-ffffff?style=for-the-badge&logo=threeds&logoColor=black)
+![WebXR](https://img.shields.io/badge/WebXR-47848F?style=for-the-badge)
+![Gaussian Splatting](https://img.shields.io/badge/Gaussian%20Splatting-6F42C1?style=for-the-badge)
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
+
 # Gaussian Splatting + VR model-viewer 
 
 A browser based viewer app to explore Gaussian Splattings from LumaLabs and Supersplat or *.ply, and other 3D models online including WebXR / VR options. I tested with and optimised for Meta Quest 3. Build with Java Script using Three.js and the luma-webGL-library and based the luma-webGL-library framework. -> https://github.com/lumalabs/luma-web-examples
