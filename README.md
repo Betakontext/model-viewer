@@ -15,7 +15,7 @@ ________________
 ________________
 
 
-## Features
+### Features
 
 - Gaussian Splats (Luma Labs / Supersplat)
 - Standard 3D formats: `.ply`, `.obj`, `.gltf`, `.fbx`
@@ -23,11 +23,12 @@ ________________
 - Supersplat scene embedding via iframe
 - Simple model-switching UI / Backround b/w switch /removal
 
-## Quick Start
+### Quick Start
+
+Clone and serve locally
 
 bash
 
-	# Clone and serve locally
 	git clone <repo-url>
 	cd model-viewer
 	python3 -m http.server 8000
@@ -42,23 +43,22 @@ Online demo:
 
 	https://dev.betakontext.de/model-viewer
 
-## Project structure
+### Project structure
 
-├── app.js          # Core viewer logic
-├── index.html      # UI + model switching
-├── overlay.html    # Title / reference overlay
-└── models/         # Place 3D files here
+	├── app.js          # Core viewer logic
+	├── index.html      # UI + model switching
+	├── overlay.html    # Title / reference overlay
+	└── models/         # Place 3D files here
 
-## Adding a model
+### Adding a model
 
 Drop your file into /models/
 Update the path in app.js
 Add a button/link in index.html
 
-## Built With
+### Built With
 
-Three.js
-Based on the luma-web-examples framework
+Three.js based on the luma-web-examples framework
 
 ### License
 
