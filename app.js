@@ -544,7 +544,7 @@ async function loadAny(url) {
       }
     }
 
-    } else {
+    else {
       throw new Error(`Unsupported format: ${ext}`);
     }
 
@@ -813,8 +813,8 @@ function updateVRButtonLabel() {
 }
 
 // ---------- Initial model ----------
-// loadAny('models/Affe_lowpoly_tris.obj');
-loadAny('https://lumalabs.ai/capture/afeec738-2a49-42bd-bd0b-fde2fd215d20');
+loadAny('models/Affe_lowpoly_tris.obj');
+// loadAny('https://lumalabs.ai/capture/afeec738-2a49-42bd-bd0b-fde2fd215d20');
 
 // Ensure initial background button label is consistent
 function updateBgButtonLabel() {
